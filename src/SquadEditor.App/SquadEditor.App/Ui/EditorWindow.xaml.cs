@@ -40,6 +40,11 @@ public partial class EditorWindow : Window, INavigator
 	private bool _connecting;
 	private int _failedPid;
 	private UpdateInfo? _pendingUpdate;
+	private GameAiHost? _aiHost;
+	private AiAssistantPanel? _aiPanel;
+	private AiTabPage? _aiTabPage;
+	private AiAssistantWindow? _aiPopWindow;
+	private AiDisplayMode? _pendingModeAfterPopClose;
 
 	public EditorWindow()
 	{
@@ -61,6 +66,7 @@ public partial class EditorWindow : Window, INavigator
 		BackupText.Text = Build.T("💾 Yedek", "💾 Backup");
 		BackupButton.ToolTip = Build.T("En güncel FM kaydının yedeğini al", "Back up your latest FM save file");
 		HistoryButton.ToolTip = Build.T("Değişiklik geçmişini aç", "Open change history");
+		AiButton.ToolTip = AiAssistantWindow.TooltipText;
 		FeedbackButton.ToolTip = FeedbackDialog.TooltipText;
 		SettingsButton.ToolTip = Build.T("Ayarlar", "Settings");
 		_graphics = ReloadGraphicsAsync();
@@ -88,10 +94,12 @@ public partial class EditorWindow : Window, INavigator
 		Closed += (_, _) =>
 		{
 			RememberTabs();
+			_aiPanel?.Dispose();
 			_data?.Dispose();
 		};
 		InputBindings.Add(new KeyBinding(new RelayCommand(() => { TopSearch.Focus(); TopSearch.SelectAll(); }), Key.F, ModifierKeys.Control));
 		InputBindings.Add(new KeyBinding(new RelayCommand(OpenCommandPalette), Key.K, ModifierKeys.Control));
+		InputBindings.Add(new KeyBinding(new RelayCommand(OpenAiAssistant), Key.I, ModifierKeys.Control));
 		InputBindings.Add(new KeyBinding(new RelayCommand(Undo), Key.Z, ModifierKeys.Control));
 		InputBindings.Add(new KeyBinding(new RelayCommand(() => { if (_current != null && _current.Key != "home") ClosePage(_current); }), Key.W, ModifierKeys.Control));
 		InputBindings.Add(new KeyBinding(new RelayCommand(ReloadSave), Key.F5, ModifierKeys.None));
@@ -489,11 +497,15 @@ public partial class EditorWindow : Window, INavigator
 
 	private void ClosePage(IPage page)
 	{
+		if (page is AiTabPage aiTab)
+		{
+			aiTab.Detach();
+		}
 		int index = _pages.IndexOf(page);
 		_pages.Remove(page);
 		if (_current == page)
 		{
-			IPage next = _pages[Math.Max(0, index - 1)];
+			IPage? next = _pages.Count > 0 ? _pages[Math.Max(0, index - 1)] : null;
 			_current = next;
 			Host.Content = next;
 		}
@@ -822,6 +834,7 @@ public partial class EditorWindow : Window, INavigator
 			case "staff": if (_data.Staff.FirstOrDefault(s => s.Address == address) is { } s) _pages.Add(new StaffPage(_data, s, this)); break;
 			case "nation": if (_data.Nations.FirstOrDefault(n => n.Address == address) is { } n) _pages.Add(new NationPage(_data, n, this)); break;
 			case "comp": if (_data.Competitions.FirstOrDefault(x => x.Address == address) is { } x) _pages.Add(new CompPage(_data, x, this)); break;
+			case "ai": if (_aiTabPage != null) _pages.Add(_aiTabPage); break;
 			}
 		}
 		IPage? target = _pages.FirstOrDefault(p => p.Key == currentKey) ?? _pages.FirstOrDefault();
@@ -870,6 +883,7 @@ public partial class EditorWindow : Window, INavigator
 				case "player": _pages.Add(new PlayerPage(_data, address, this)); break;
 				case "club" when _data.ClubsByAddress.TryGetValue(address, out ClubRow? club): _pages.Add(new ClubPage(_data, club, this)); break;
 				case "staff" when _data.Staff.FirstOrDefault(s => s.Address == address) is { } staff: _pages.Add(new StaffPage(_data, staff, this)); break;
+				case "ai": if (_aiTabPage != null) _pages.Add(_aiTabPage); break;
 				}
 			}
 			OpenPage(_pages.FirstOrDefault(p => p.Key == currentKey) ?? _pages[0]);
@@ -896,6 +910,165 @@ public partial class EditorWindow : Window, INavigator
 		}
 		catch
 		{
+		}
+	}
+
+	private void Ai_Click(object sender, RoutedEventArgs e) => OpenAiAssistant();
+
+	private void AiSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+	{
+		if (AiDockHost.Visibility == Visibility.Visible && AiDockCol.ActualWidth >= 360)
+		{
+			AppSettings.Current.AiPanelWidth = Math.Round(AiDockCol.ActualWidth);
+			AppSettings.Current.Save();
+		}
+	}
+
+	private double ComputeAiSplitWidth()
+	{
+		double totalW = ActualWidth > 800 ? ActualWidth : Width;
+		double maxAllowed = Math.Max(460, totalW - 620);
+		if (AppSettings.Current.AiPanelWidth >= 380)
+		{
+			return Math.Clamp(AppSettings.Current.AiPanelWidth, 380, maxAllowed);
+		}
+		return Math.Clamp(Math.Round(totalW * 0.31), 460, Math.Min(760, maxAllowed));
+	}
+
+	private void EnsureAiPanel()
+	{
+		if (_aiPanel != null) return;
+		_aiHost = new GameAiHost(
+			() => _data,
+			() =>
+			{
+				IPage? ctx = _current != null && _current.Key != "ai"
+					? _current
+					: _pages.LastOrDefault(p => p.Key != "ai" && p.Key != "home") ?? _pages.FirstOrDefault(p => p.Key != "ai");
+				return ctx != null ? $"{ctx.Title} ({ctx.Key})" : null;
+			},
+			() => Dispatcher.Invoke(() =>
+			{
+				_current?.RefreshValues();
+				UpdateCounts();
+			}));
+		_aiPanel = new AiAssistantPanel(_aiHost, this, SwitchAiMode, HideAiSplit);
+	}
+
+	private void DetachAiPanelFromContainers()
+	{
+		if (AiDockHost.Child != null) AiDockHost.Child = null;
+		_aiTabPage?.Detach();
+	}
+
+	private void HideAiSplit()
+	{
+		AiSplitter.Visibility = Visibility.Collapsed;
+		AiDockHost.Visibility = Visibility.Collapsed;
+		AiDockCol.MinWidth = 0;
+		AiDockCol.Width = new GridLength(0);
+	}
+
+	private void OpenAiAssistant()
+	{
+		EnsureAiPanel();
+		if (_aiPopWindow != null)
+		{
+			_aiPopWindow.Activate();
+			_aiPanel!.FocusInput();
+			return;
+		}
+		if (_aiTabPage != null && _pages.Contains(_aiTabPage))
+		{
+			if (_current == _aiTabPage)
+			{
+				ClosePage(_aiTabPage);
+			}
+			else
+			{
+				OpenPage(_aiTabPage);
+				_aiPanel!.FocusInput();
+			}
+			return;
+		}
+		if (AiDockHost.Visibility == Visibility.Visible)
+		{
+			HideAiSplit();
+			return;
+		}
+		SwitchAiMode(AppSettings.Current.AiPreferredMode == "tab" && Overlay.Visibility != Visibility.Visible
+			? AiDisplayMode.Tab
+			: AiDisplayMode.Split);
+	}
+
+	private void SwitchAiMode(AiDisplayMode targetMode)
+	{
+		EnsureAiPanel();
+		if (_aiPopWindow != null && targetMode != AiDisplayMode.PopOut)
+		{
+			_pendingModeAfterPopClose = targetMode;
+			_aiPopWindow.Close();
+			return;
+		}
+
+		switch (targetMode)
+		{
+			case AiDisplayMode.Split:
+				AppSettings.Current.AiPreferredMode = "split";
+				AppSettings.Current.Save();
+				if (_aiTabPage != null && _pages.Contains(_aiTabPage))
+				{
+					ClosePage(_aiTabPage);
+				}
+				DetachAiPanelFromContainers();
+				_aiPanel!.SetDisplayMode(AiDisplayMode.Split);
+				AiDockHost.Child = _aiPanel;
+				double w = ComputeAiSplitWidth();
+				AiDockCol.MinWidth = 380;
+				AiDockCol.Width = new GridLength(w, GridUnitType.Pixel);
+				AiSplitter.Visibility = Visibility.Visible;
+				AiDockHost.Visibility = Visibility.Visible;
+				_aiPanel.FocusInput();
+				break;
+
+			case AiDisplayMode.Tab:
+				if (Overlay.Visibility == Visibility.Visible)
+				{
+					// While waiting for FM to connect, Overlay covers TabStrip/Host, so use Split mode.
+					SwitchAiMode(AiDisplayMode.Split);
+					return;
+				}
+				AppSettings.Current.AiPreferredMode = "tab";
+				AppSettings.Current.Save();
+				HideAiSplit();
+				DetachAiPanelFromContainers();
+				_aiPanel!.SetDisplayMode(AiDisplayMode.Tab);
+				_aiTabPage ??= new AiTabPage();
+				_aiTabPage.Attach(_aiPanel);
+				OpenPage(_aiTabPage);
+				_aiPanel.FocusInput();
+				break;
+
+			case AiDisplayMode.PopOut:
+				HideAiSplit();
+				if (_aiTabPage != null && _pages.Contains(_aiTabPage))
+				{
+					ClosePage(_aiTabPage);
+				}
+				DetachAiPanelFromContainers();
+				_aiPanel!.SetDisplayMode(AiDisplayMode.PopOut);
+				_pendingModeAfterPopClose = null;
+				_aiPopWindow = new AiAssistantWindow(this, _aiPanel, () =>
+				{
+					_aiPopWindow = null;
+					if (_pendingModeAfterPopClose is AiDisplayMode next)
+					{
+						_pendingModeAfterPopClose = null;
+						SwitchAiMode(next);
+					}
+				});
+				_aiPopWindow.Show();
+				break;
 		}
 	}
 

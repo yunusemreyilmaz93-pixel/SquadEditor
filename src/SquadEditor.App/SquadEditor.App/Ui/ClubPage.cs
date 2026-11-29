@@ -697,30 +697,30 @@ public sealed class ClubPage : UserControl, IPage
 		starCol.CellTemplate = new DataTemplate { VisualTree = starFactory };
 		grid.Columns.Add(starCol);
 
-		grid.Columns.Add(Build.TemplateColumn(Build.T("Oyuncu", "Player"), "PlayerNameCell", "Name", 240));
-		var posCol = Build.TextColumn(Build.T("Mevki", "Position"), "Positions", 105);
+		grid.Columns.Add(Build.TemplateColumn(Build.T("Oyuncu", "Player"), "PlayerNameCell", "Name", -1.6, 210));
+		var posCol = Build.TextColumn(Build.T("Mevki", "Position"), "Positions", -0.75, null, 92);
 		posCol.SortMemberPath = "PositionOrder";
 		grid.Columns.Add(posCol);
 		grid.Columns.Add(Build.TextColumn(Build.T("Yaş", "Age"), "Age", 50));
-		var status = Build.TextColumn(Build.T("Durum", "Status"), "Status", 120);
+		var status = Build.TextColumn(Build.T("Durum", "Status"), "Status", -0.75, null, 95);
 		status.Foreground = Build.Res("Danger");
 		grid.Columns.Add(status);
 		if (showClub)
 		{
-			grid.Columns.Add(Build.TemplateColumn(Build.T("Kulüp", "Club"), "PlayerClubCell", "Club", 190));
+			grid.Columns.Add(Build.TemplateColumn(Build.T("Kulüp", "Club"), "PlayerClubCell", "Club", -1.35, 165));
 		}
 		if (showTeam)
 		{
-			grid.Columns.Add(Build.TextColumn(Build.T("Takım", "Team"), "Team", 120));
+			grid.Columns.Add(Build.TextColumn(Build.T("Takım", "Team"), "Team", -0.85, null, 110));
 		}
-		grid.Columns.Add(Build.TextColumn(Build.T("Uyruk", "Nation"), "Nation", 120));
+		grid.Columns.Add(Build.TextColumn(Build.T("Uyruk", "Nation"), "Nation", -0.85, null, 105));
 		grid.Columns.Add(Build.TemplateColumn("CA", "CACell", "CA", 52));
 		grid.Columns.Add(Build.TemplateColumn("PA", "PACell", "PA", 52));
 		HashSet<string> extras = new HashSet<string>(AppSettings.Current.ExtraColumns);
 		if (extras.Contains("Growth")) grid.Columns.Add(Build.TextColumn("PA-CA", "Growth", 54));
 		if (extras.Contains("Role"))
 		{
-			var col = Build.TextColumn(Build.T("En İyi Rol", "Best Role"), "RoleDisplay", 86);
+			var col = Build.TextColumn(Build.T("En İyi Rol", "Best Role"), "RoleDisplay", 88);
 			col.SortMemberPath = "BestRating";
 			grid.Columns.Add(col);
 		}
@@ -735,9 +735,9 @@ public sealed class ClubPage : UserControl, IPage
 		if (extras.Contains("Imp")) grid.Columns.Add(Build.TextColumn(Build.T("Ön.Maç", "Imp.M"), "ImportantMatches", 56));
 		if (extras.Contains("Inj")) grid.Columns.Add(Build.TextColumn(Build.T("Sak.Eğ.", "Inj.P"), "InjuryProneness", 56));
 		if (extras.Contains("Det")) grid.Columns.Add(Build.TextColumn(Build.T("Karar.", "Det"), "Determination", 52));
-		grid.Columns.Add(MoneyColumn(Build.T("Değer", "Value"), "Value", false, 110));
-		grid.Columns.Add(MoneyColumn(Build.T("Maaş", "Wage"), "Wage", true, 130));
-		grid.Columns.Add(Build.TextColumn(Build.T("Sözleşme", "Contract"), "ContractEnd", 95));
+		grid.Columns.Add(MoneyColumn(Build.T("Değer", "Value"), "Value", false, -0.75, 102));
+		grid.Columns.Add(MoneyColumn(Build.T("Maaş", "Wage"), "Wage", true, -0.85, 118));
+		grid.Columns.Add(Build.TextColumn(Build.T("Sözleşme", "Contract"), "ContractEnd", -0.7, null, 92));
 		grid.MouseDoubleClick += (_, _) =>
 		{
 			if (grid.SelectedItem is PlayerRow row)
@@ -924,19 +924,19 @@ public sealed class ClubPage : UserControl, IPage
 	public static DataGrid StaffGrid(GameData data, IEnumerable<StaffRow> staff, INavigator nav, bool showClub)
 	{
 		var grid = new DataGrid { ItemsSource = staff.ToList(), RowHeight = AppSettings.Current.Compact ? 27 : 34 };
-		grid.Columns.Add(Build.TemplateColumn(Build.T("Personel", "Staff"), "PlayerNameCell", "Name", 240));
-		grid.Columns.Add(Build.TextColumn(Build.T("Görev", "Job"), "Job", 175));
+		grid.Columns.Add(Build.TemplateColumn(Build.T("Personel", "Staff"), "PlayerNameCell", "Name", -1.6, 210));
+		grid.Columns.Add(Build.TextColumn(Build.T("Görev", "Job"), "Job", -1.2, null, 155));
 		grid.Columns.Add(Build.TextColumn(Build.T("Yaş", "Age"), "Age", 48));
 		if (showClub)
 		{
-			grid.Columns.Add(Build.TemplateColumn(Build.T("Kulüp", "Club"), "PlayerClubCell", "Club", 180));
+			grid.Columns.Add(Build.TemplateColumn(Build.T("Kulüp", "Club"), "PlayerClubCell", "Club", -1.3, 165));
 		}
-		grid.Columns.Add(Build.TextColumn(Build.T("Uyruk", "Nation"), "Nation", 120));
+		grid.Columns.Add(Build.TextColumn(Build.T("Uyruk", "Nation"), "Nation", -0.85, null, 105));
 		grid.Columns.Add(Build.TemplateColumn("CA", "CACell", "CA", 52));
 		grid.Columns.Add(Build.TemplateColumn("PA", "PACell", "PA", 52));
 		grid.Columns.Add(Build.TextColumn(Build.T("★ Yıldız", "★ Stars"), "BestStarsText", 68));
-		grid.Columns.Add(MoneyColumn(Build.T("Maaş", "Wage"), "Wage", true, 125));
-		grid.Columns.Add(Build.TextColumn(Build.T("Sözleşme", "Contract"), "ContractEnd", 95));
+		grid.Columns.Add(MoneyColumn(Build.T("Maaş", "Wage"), "Wage", true, -0.85, 118));
+		grid.Columns.Add(Build.TextColumn(Build.T("Sözleşme", "Contract"), "ContractEnd", -0.7, null, 92));
 		grid.MouseDoubleClick += (_, _) =>
 		{
 			if (grid.SelectedItem is StaffRow row)
@@ -1010,9 +1010,9 @@ public sealed class ClubPage : UserControl, IPage
 	public static DataGrid ClubGrid(IEnumerable<ClubRow> clubs, INavigator nav)
 	{
 		var grid = new DataGrid { ItemsSource = clubs.ToList(), RowHeight = AppSettings.Current.Compact ? 27 : 34 };
-		grid.Columns.Add(Build.TemplateColumn(Build.T("Kulüp", "Club"), "ClubNameCell", "Name", 280));
-		grid.Columns.Add(Build.TextColumn(Build.T("Lig", "League"), "League", 220));
-		grid.Columns.Add(Build.TextColumn(Build.T("Ülke", "Nation"), "Nation", 150));
+		grid.Columns.Add(Build.TemplateColumn(Build.T("Kulüp", "Club"), "ClubNameCell", "Name", -1.6, 230));
+		grid.Columns.Add(Build.TextColumn(Build.T("Lig", "League"), "League", -1.3, null, 180));
+		grid.Columns.Add(Build.TextColumn(Build.T("Ülke", "Nation"), "Nation", -0.9, null, 125));
 		grid.Columns.Add(Build.TextColumn(Build.T("Oyuncu", "Players"), "SquadSize", 80));
 		grid.Columns.Add(Build.TextColumn(Build.T("Ort. CA", "Avg CA"), "AverageCA", 80, "0"));
 		grid.Columns.Add(Build.TextColumn(Build.T("En iyi CA", "Best CA"), "BestCA", 90));
@@ -1034,15 +1034,17 @@ public sealed class ClubPage : UserControl, IPage
 		return grid;
 	}
 
-	private static DataGridTextColumn MoneyColumn(string header, string path, bool wage, double width)
+	private static DataGridTextColumn MoneyColumn(string header, string path, bool wage, double width, double minWidth = 0)
 	{
-		return new DataGridTextColumn
+		var col = new DataGridTextColumn
 		{
 			Header = header,
 			Binding = new Binding(path) { Converter = (IValueConverter)Application.Current.Resources["MoneyText"], ConverterParameter = wage ? "wage" : "value" },
 			SortMemberPath = path,
-			Width = new DataGridLength(width)
+			Width = width < 0 ? new DataGridLength(-width, DataGridLengthUnitType.Star) : new DataGridLength(width)
 		};
+		if (minWidth > 0) col.MinWidth = minWidth;
+		return col;
 	}
 
 	/// <summary>Right-click menu: apply any preset of the entity to the selected rows (bulk edit).</summary>

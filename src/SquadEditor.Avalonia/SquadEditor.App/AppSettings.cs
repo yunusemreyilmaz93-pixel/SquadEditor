@@ -49,6 +49,24 @@ public sealed class AppSettings
 	/// <summary>Role rating weight profile: "classic" (FM role weights) or "meta" (Match Engine meta weights).</summary>
 	public string RoleWeightMode { get; set; } = "classic";
 
+	/// <summary>BYOK AI provider: "gemini", "openai", "anthropic", "openrouter", or "ollama".</summary>
+	public string AiProvider { get; set; } = "gemini";
+
+	/// <summary>User's own API key (stored locally only).</summary>
+	public string AiApiKey { get; set; } = "";
+
+	/// <summary>Optional custom model name (empty uses provider default).</summary>
+	public string AiModel { get; set; } = "";
+
+	/// <summary>Optional custom API base URL (empty uses provider default).</summary>
+	public string AiBaseUrl { get; set; } = "";
+
+	/// <summary>Preferred AI layout mode: "split" (resizable side panel) or "tab" (full tab).</summary>
+	public string AiPreferredMode { get; set; } = "split";
+
+	/// <summary>Custom user-resized AI split panel width in pixels (0 = automatic responsive width).</summary>
+	public double AiPanelWidth { get; set; }
+
 	/// <summary>Look only: nothing is written to the game.</summary>
 	public bool ReadOnlyMode { get; set; }
 

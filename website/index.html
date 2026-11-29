@@ -582,6 +582,31 @@
       border-radius: 14px;
       padding: 26px 28px;
     }
+    .feat-group.feat-ai {
+      grid-column: 1 / -1;
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 6%, var(--surface)), var(--surface) 60%);
+    }
+    .feat-ai-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .feat-ai .feat-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 920px) {
+      .feat-ai .feat-list { grid-template-columns: 1fr; gap: 14px; }
+    }
     .feat-group-head {
       display: flex;
       align-items: center;
@@ -1270,7 +1295,7 @@
           </div>
           <p class="hero-note" data-i18n="hero.note">Kurulum gerektirmez, tek dosya olarak çalışır.</p>
           <div class="hero-trust">
-            <span id="releaseInfo">v1.6.1 · FM27 27.1.1 · Açık Kaynak (MIT)</span>
+            <span id="releaseInfo">v1.7.0 · FM27 27.1.1 · Açık Kaynak (MIT)</span>
             <a id="sourceLink" href="https://github.com/yunusemreyilmaz93-pixel/SquadEditor" target="_blank" rel="noopener" data-i18n="trust.source">Kaynak Kodu (GitHub)</a>
             <a href="https://www.virustotal.com/gui/file/217a5fb4d55264555172f043052d9cf2a77e5b57babeb599c034c746f41a4efa" target="_blank" rel="noopener">VirusTotal (SHA-256)</a>
             <a href="#faq" data-i18n="trust.smartscreen">İlk açılışta SmartScreen uyarısı normaldir</a>
@@ -1316,6 +1341,29 @@
         </div>
 
         <div class="feat-groups">
+          <!-- Spotlight: BYOK AI Assistant (v1.7.0) -->
+          <div class="feat-group feat-ai">
+            <div class="feat-group-head">
+              <svg class="ic" viewBox="0 0 16 16" style="fill:var(--accent);stroke:none;width:20px;height:20px;"><path d="M8 1 L9.7 6.3 L15 8 L9.7 9.7 L8 15 L6.3 9.7 L1 8 L6.3 6.3 Z M13.3 1.5 L13.8 3.1 L15.4 3.6 L13.8 4.1 L13.3 5.7 L12.8 4.1 L11.2 3.6 L12.8 3.1 Z"/></svg>
+              <h3 data-i18n="ai.h">Yapay Zeka Asistanı (Kendi API Anahtarınla — BYOK)</h3>
+              <span class="feat-ai-badge" data-i18n="ai.badge">YENİ · v1.7.0</span>
+            </div>
+            <ul class="feat-list">
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="ai.f1t">12 Sağlayıcı &amp; Ücretsiz Başlangıç</strong><span data-i18n="ai.f1d">Google Gemini (ücretsiz), ChatGPT, Claude, DeepSeek, xAI Grok, Mistral, Groq, Cerebras, OpenRouter, Ollama, LM Studio veya özel URL — anahtarını yapıştır, sağlayıcı otomatik tanınsın.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="ai.f2t">Doğal Dille Canlı Scout &amp; Karşılaştırma</strong><span data-i18n="ai.f2d">“Bütçeme uygun Türk yedek kaleci öner” veya “İki stoperi kıyasla” yaz; tablolu analiz ve tek tıkla profil açan oyuncu rozetleri anında gelsin.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="ai.f3t">Onaylı Canlı Düzenleme &amp; Hibrit Panel</strong><span data-i18n="ai.f3d">Sürüklenebilir yan panel, tam sekme veya ayrı pencere olarak kullan; canlı değişiklikler sen onaylamadan uygulanmaz ve Ctrl+Z / ⌘Z ile geri alınır.</span></div>
+              </li>
+            </ul>
+          </div>
+
           <!-- Group 1: Oyuncu & Scout -->
           <div class="feat-group">
             <div class="feat-group-head">
@@ -1647,7 +1695,7 @@
           <div>
             <h2 data-i18n="cta.h">Hemen indir.</h2>
             <p data-i18n="cta.p">Windows ve macOS için kurulum gerektirmez ve tamamen ücretsiz.</p>
-            <p class="dl-meta" id="dlMeta">Sürüm v1.6.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 &amp; macOS (M1–M4) · Açık Kaynak (MIT)</p>
+            <p class="dl-meta" id="dlMeta">Sürüm v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 &amp; macOS (M1–M4) · Açık Kaynak (MIT)</p>
           </div>
           <div class="dl-btns">
             <a id="bottomDl" href="#download" class="btn btn-primary btn-os">

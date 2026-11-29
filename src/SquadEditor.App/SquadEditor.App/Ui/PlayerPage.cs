@@ -577,7 +577,7 @@ public sealed class PlayerPage : UserControl, IPage
 
 	private UIElement Overview()
 	{
-		var grid = new Grid();
+		var grid = new Grid { MaxWidth = 1720 };
 		for (int i = 0; i < 4; i++)
 		{
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 230 });

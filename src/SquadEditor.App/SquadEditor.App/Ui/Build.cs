@@ -471,30 +471,38 @@ public static class Build
 		return new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(0, 0, 8, 0) };
 	}
 
-	public static DataGridTemplateColumn TemplateColumn(string header, string template, string sortPath, double width)
+	public static DataGridTemplateColumn TemplateColumn(string header, string template, string sortPath, double width, double minWidth = 0)
 	{
-		return new DataGridTemplateColumn
+		var col = new DataGridTemplateColumn
 		{
 			Header = header,
 			CellTemplate = (DataTemplate)Application.Current.Resources[template],
 			SortMemberPath = sortPath,
-			Width = new DataGridLength(width, width <= 0 ? DataGridLengthUnitType.Star : DataGridLengthUnitType.Pixel)
+			Width = width < 0
+				? new DataGridLength(-width, DataGridLengthUnitType.Star)
+				: new DataGridLength(width, width == 0 ? DataGridLengthUnitType.Star : DataGridLengthUnitType.Pixel)
 		};
+		if (minWidth > 0) col.MinWidth = minWidth;
+		return col;
 	}
 
-	public static DataGridTextColumn TextColumn(string header, string path, double width = 0, string? format = null)
+	public static DataGridTextColumn TextColumn(string header, string path, double width = 0, string? format = null, double minWidth = 0)
 	{
 		var binding = new Binding(path) { StringFormat = format };
 		if (path is "DateOfBirth" or "ContractEnd")
 		{
 			binding.Converter = (IValueConverter)Application.Current.Resources["DateText"];
 		}
-		return new DataGridTextColumn
+		var col = new DataGridTextColumn
 		{
 			Header = header,
 			Binding = binding,
 			SortMemberPath = path is "DateOfBirth" ? "Born" : path,
-			Width = width <= 0 ? DataGridLength.Auto : new DataGridLength(width)
+			Width = width < 0
+				? new DataGridLength(-width, DataGridLengthUnitType.Star)
+				: (width == 0 ? DataGridLength.Auto : new DataGridLength(width))
 		};
+		if (minWidth > 0) col.MinWidth = minWidth;
+		return col;
 	}
 }

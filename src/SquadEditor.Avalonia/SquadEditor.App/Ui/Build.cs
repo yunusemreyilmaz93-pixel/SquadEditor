@@ -509,30 +509,38 @@ public static class Build
 		};
 	}
 
-	public static DataGridTemplateColumn TemplateColumn(string header, string template, string sortPath, double width)
+	public static DataGridTemplateColumn TemplateColumn(string header, string template, string sortPath, double width, double minWidth = 0)
 	{
-		return new DataGridTemplateColumn
+		var col = new DataGridTemplateColumn
 		{
 			Header = header,
 			CellTemplate = (IDataTemplate)(Application.Current?.FindResource(template) ?? throw new InvalidOperationException($"Missing DataTemplate '{template}'.")),
 			SortMemberPath = sortPath,
-			Width = width <= 0 ? new DataGridLength(1, DataGridLengthUnitType.Star) : new DataGridLength(width)
+			Width = width < 0
+				? new DataGridLength(-width, DataGridLengthUnitType.Star)
+				: (width == 0 ? new DataGridLength(1, DataGridLengthUnitType.Star) : new DataGridLength(width))
 		};
+		if (minWidth > 0) col.MinWidth = minWidth;
+		return col;
 	}
 
-	public static DataGridTextColumn TextColumn(string header, string path, double width = 0, string? format = null)
+	public static DataGridTextColumn TextColumn(string header, string path, double width = 0, string? format = null, double minWidth = 0)
 	{
 		var binding = new Binding(path) { StringFormat = format };
 		if (path is "DateOfBirth" or "ContractEnd")
 		{
 			binding.Converter = (IValueConverter)Application.Current!.FindResource("DateText")!;
 		}
-		return new DataGridTextColumn
+		var col = new DataGridTextColumn
 		{
 			Header = header,
 			Binding = binding,
 			SortMemberPath = path is "DateOfBirth" ? "Born" : path,
-			Width = width <= 0 ? DataGridLength.Auto : new DataGridLength(width)
+			Width = width < 0
+				? new DataGridLength(-width, DataGridLengthUnitType.Star)
+				: (width == 0 ? DataGridLength.Auto : new DataGridLength(width))
 		};
+		if (minWidth > 0) col.MinWidth = minWidth;
+		return col;
 	}
 }
