@@ -661,12 +661,49 @@ public sealed class PlayerPage : UserControl, IPage
 		toggle.Children.Add(gk);
 		host.Content = AttrRows(Group(_showGoalkeeping ? "Goalkeeping" : "Technical"));
 
+		byte[] raw69 = new byte[69];
+		bool hasRaw69 = _data.Memory.TryRead(Address + FmOffsets.PlayerRaw69, raw69);
+
 		var abilityStack = Build.Rows(Named("CA", "PA"));
 		abilityStack.Children.Add(PlayerVisuals.AbilityBar(ca, pa));
+		if (hasRaw69)
+		{
+			int leftFoot = _f.TryGetValue("Left Foot", out EditField? lf) ? lf.Number : 0;
+			int rightFoot = _f.TryGetValue("Right Foot", out EditField? rf) ? rf.Number : 0;
+			int recCa = ScoutRating.RecommendedCa(raw69, leftFoot, rightFoot);
+			var recRow = new DockPanel { Margin = new Thickness(12, 4, 12, 6) };
+			var applyRec = new Button
+			{
+				Content = Build.F("CA'yı {0} Yap", "Set CA {0}", recCa),
+				Padding = new Thickness(8, 2, 8, 2),
+				FontSize = 11,
+				IsEnabled = !AppSettings.Current.ReadOnlyMode && recCa != ca
+			};
+			ToolTip.SetTip(applyRec, Build.T($"Özelliklerine göre önerilen CA değerini uygular (PA düşükse PA'yı da yükseltir · {PlatformPaths.UndoHint} geri alır)", $"Sets CA to match current attributes (raises PA if needed · {PlatformPaths.UndoHint} undoes)"));
+			applyRec.Click += (_, _) =>
+			{
+				using (_data.Session.History.BeginBatch(Build.F("{0}: Önerilen CA ({1})", "{0}: Recommended CA ({1})", Name, recCa)))
+				{
+					if (pa < recCa && _f.TryGetValue("PA", out EditField? paF))
+						_data.Session.WriteField(Address, paF.Def, recCa.ToString(CultureInfo.InvariantCulture), Name);
+					if (_f.TryGetValue("CA", out EditField? caF))
+						_data.Session.WriteField(Address, caF.Def, recCa.ToString(CultureInfo.InvariantCulture), Name);
+				}
+				RefreshValues();
+				RebuildHeader();
+				if (_onOverview && _contentHost != null) _contentHost.Content = Overview();
+				_nav.SetStatus(Build.F("✓ {0}: CA → {1} (önerilen). {2} geri alır.", "✓ {0}: CA → {1} (recommended). {2} undoes it.", Name, recCa, PlatformPaths.UndoHint));
+			};
+			DockPanel.SetDock(applyRec, Dock.Right);
+			recRow.Children.Add(applyRec);
+			int diff = recCa - ca;
+			string diffTxt = diff == 0 ? "" : (diff > 0 ? $" (+{diff})" : $" ({diff})");
+			recRow.Children.Add(Build.Text(Build.F("Önerilen CA: {0}{1}", "Recommended CA: {0}{1}", recCa, diffTxt), 11.5, diff > 2 ? Build.Res("Positive") : Build.Res("Muted"), FontWeight.SemiBold));
+			abilityStack.Children.Add(recRow);
+		}
 
-		byte[] raw69 = new byte[69];
 		Control? radarCard = null;
-		if (_data.Memory.TryRead(Address + FmOffsets.PlayerRaw69, raw69))
+		if (hasRaw69)
 		{
 			double[] curRad = PlayerVisuals.ComputeRadar8(raw69);
 			double[]? peakRad = pa > ca + 3 ? PlayerVisuals.ComputeRadar8(ScoutRating.ProjectAttributes(raw69, ca, pa)) : null;

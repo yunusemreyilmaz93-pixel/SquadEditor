@@ -119,6 +119,7 @@ public sealed class GameAiHost : IAiToolHost
 			"get_player_details" => ToolGetPlayerDetails(data, call.Arguments),
 			"compare_players" => ToolComparePlayers(data, call.Arguments),
 			"search_staff" => ToolSearchStaff(data, call.Arguments),
+			"get_staff_details" => ToolGetStaffDetails(data, call.Arguments),
 			"get_club_overview" => ToolGetClubOverview(data, call.Arguments),
 			_ => JsonSerializer.Serialize(new { ok = false, error = $"Unknown tool '{call.Name}'." })
 		};
@@ -386,13 +387,49 @@ public sealed class GameAiHost : IAiToolHost
 		if (IntOpt(args, "max_age") is int maxAge) q = q.Where(s => s.Age <= maxAge);
 		if (NumOpt(args, "min_stars") is double minStars) q = q.Where(s => s.BestStars >= minStars);
 
+		string? nation = Str(args, "nation");
+		if (!string.IsNullOrWhiteSpace(nation))
+		{
+			HashSet<string> acceptedNations = ResolveNationNames(data, nation);
+			q = q.Where(s => acceptedNations.Any(n => Norm(s.Nation).Contains(n)));
+		}
+		string? jobFilter = Str(args, "job");
+		if (!string.IsNullOrWhiteSpace(jobFilter))
+		{
+			string normJob = Norm(jobFilter);
+			q = q.Where(s => Norm(s.Job).Contains(normJob));
+		}
+
+		if (IntOpt(args, "min_attacking") is int minAtk) q = q.Where(s => s.Attacking >= minAtk);
+		if (IntOpt(args, "min_defending") is int minDef) q = q.Where(s => s.Defending >= minDef);
+		if (IntOpt(args, "min_fitness") is int minFit) q = q.Where(s => s.Fitness >= minFit);
+		if (IntOpt(args, "min_goalkeeping") is int minGk) q = q.Where(s => s.Goalkeeping >= minGk);
+		if (IntOpt(args, "min_tactical") is int minTac) q = q.Where(s => s.Tactical >= minTac);
+		if (IntOpt(args, "min_technical") is int minTec) q = q.Where(s => s.Technical >= minTec);
+		if (IntOpt(args, "min_set_pieces") is int minSp) q = q.Where(s => s.SetPieces >= minSp);
+		if (IntOpt(args, "min_youngsters") is int minYng) q = q.Where(s => s.WorkingWithYoungsters >= minYng);
+		if (IntOpt(args, "min_determination") is int minDet) q = q.Where(s => s.Determination >= minDet);
+		if (IntOpt(args, "min_motivating") is int minMot) q = q.Where(s => s.Motivating >= minMot);
+		if (IntOpt(args, "min_man_management") is int minMan) q = q.Where(s => s.ManManagement >= minMan);
+		if (IntOpt(args, "min_judging_ability") is int minJa) q = q.Where(s => s.JudgingAbility >= minJa);
+		if (IntOpt(args, "min_judging_potential") is int minJp) q = q.Where(s => s.JudgingPotential >= minJp);
+		if (IntOpt(args, "min_physiotherapy") is int minPhy) q = q.Where(s => s.Physiotherapy >= minPhy);
+		if (IntOpt(args, "min_sports_science") is int minSs) q = q.Where(s => s.SportsScience >= minSs);
+
 		string? cat = Str(args, "specialty")?.ToLowerInvariant();
 		q = cat switch
 		{
 			"scout" => q.OrderByDescending(s => s.JudgingPotential + s.JudgingAbility).ThenByDescending(s => s.CA),
-			"physio" => q.OrderByDescending(s => s.Physiotherapy + s.SportsScience).ThenByDescending(s => s.CA),
+			"physio" => q.OrderByDescending(s => s.Physiotherapy).ThenByDescending(s => s.SportsScience),
+			"sports_science" => q.OrderByDescending(s => s.SportsScience).ThenByDescending(s => s.Fitness),
 			"gk" => q.OrderByDescending(s => s.Goalkeeping).ThenByDescending(s => s.BestStars),
 			"fitness" => q.OrderByDescending(s => s.Fitness).ThenByDescending(s => s.BestStars),
+			"attacking" => q.OrderByDescending(s => s.Attacking).ThenByDescending(s => s.BestStars),
+			"defending" => q.OrderByDescending(s => s.Defending).ThenByDescending(s => s.BestStars),
+			"tactical" => q.OrderByDescending(s => s.Tactical).ThenByDescending(s => s.BestStars),
+			"technical" => q.OrderByDescending(s => s.Technical).ThenByDescending(s => s.BestStars),
+			"set_pieces" => q.OrderByDescending(s => s.SetPieces).ThenByDescending(s => s.BestStars),
+			"youngsters" => q.OrderByDescending(s => s.WorkingWithYoungsters).ThenByDescending(s => s.BestStars),
 			_ => q.OrderByDescending(s => s.BestStars).ThenByDescending(s => s.CA)
 		};
 
@@ -411,13 +448,88 @@ public sealed class GameAiHost : IAiToolHost
 			ca = s.CA,
 			pa = s.PA,
 			best_stars = s.BestStarsText,
+			contract_end = s.ContractEnd,
+			wage = Money.Format(s.Wage, true),
+			attacking = s.Attacking,
+			defending = s.Defending,
+			technical = s.Technical,
+			tactical = s.Tactical,
+			fitness = s.Fitness,
+			goalkeeping = s.Goalkeeping,
+			set_pieces = s.SetPieces,
+			youngsters = s.WorkingWithYoungsters,
+			determination = s.Determination,
+			motivating = s.Motivating,
+			man_management = s.ManManagement,
 			judging_ca = s.JudgingAbility,
 			judging_pa = s.JudgingPotential,
 			physiotherapy = s.Physiotherapy,
-			wage = Money.Format(s.Wage, true)
+			sports_science = s.SportsScience
 		}).ToList();
 
 		return JsonSerializer.Serialize(new { ok = true, count = list.Count, staff = list });
+	}
+
+	private string ToolGetStaffDetails(GameData data, JsonElement args)
+	{
+		StaffRow s = ResolveStaff(data, args);
+		TrackStaff(s);
+		EntityDef def = s.IsHuman ? data.HumanDef : data.StaffDef;
+
+		var attributes = new Dictionary<string, Dictionary<string, string>>();
+		foreach (FieldDef fd in def.Fields)
+		{
+			if (fd.GroupKey is "Internal" or "Personal" or "Contract" or "General") continue;
+			string val = data.Read(s.Address, def, fd.Name);
+			if (string.IsNullOrWhiteSpace(val)) continue;
+			string grp = string.IsNullOrWhiteSpace(fd.GroupKey) ? "Attributes" : fd.GroupKey;
+			if (!attributes.TryGetValue(grp, out var dict))
+			{
+				dict = new Dictionary<string, string>();
+				attributes[grp] = dict;
+			}
+			dict[fd.Name] = val;
+		}
+
+		var starRatings = StaffStars.Evaluate(s).ToDictionary(c => c.En, c => c.StarsText);
+
+		return JsonSerializer.Serialize(new
+		{
+			ok = true,
+			uid = s.Uid,
+			name = s.Name,
+			age = s.Age,
+			dob = s.DateOfBirth,
+			job = s.Job,
+			club = string.IsNullOrEmpty(s.Club) ? "Unemployed" : s.Club,
+			nation = s.Nation,
+			ca = s.CA,
+			pa = s.PA,
+			wage = Money.Format(s.Wage, true),
+			contract_end = s.ContractEnd,
+			best_stars = s.BestStarsText,
+			coaching_stars = starRatings,
+			attributes
+		});
+	}
+
+	private static StaffRow ResolveStaff(GameData data, JsonElement args)
+	{
+		if (IntOpt(args, "uid") is int uid && uid > 0)
+		{
+			StaffRow? byUid = data.Staff.FirstOrDefault(s => s.Uid == (uint)uid);
+			if (byUid != null) return byUid;
+		}
+		string? name = Str(args, "name") ?? Str(args, "query");
+		if (!string.IsNullOrWhiteSpace(name))
+		{
+			string norm = Norm(name);
+			StaffRow? exact = data.Staff.FirstOrDefault(s => Norm(s.Name) == norm);
+			if (exact != null) return exact;
+			StaffRow? partial = data.Staff.Where(s => Norm(s.Name).Contains(norm)).OrderByDescending(s => s.CA).FirstOrDefault();
+			if (partial != null) return partial;
+		}
+		throw new InvalidOperationException("Staff member not found. Provide a valid uid or full name.");
 	}
 
 	private string ToolGetClubOverview(GameData data, JsonElement args)
@@ -1098,20 +1210,49 @@ public sealed class GameAiHost : IAiToolHost
 			}
 			"""),
 		MakeTool("search_staff",
-			"Search coaches, scouts, and physios with real 0.5-5.0 star coaching ratings.",
+			"Search coaches, scouts, physios, sports scientists, and analysts with real 0.5-5.0 star ratings and full coaching/scouting/medical attribute filters.",
 			isWrite: false,
 			"""
 			{
 			  "type": "object",
 			  "properties": {
-			    "query": { "type": "string" },
-			    "club": { "type": "string" },
-			    "specialty": { "type": "string", "description": "coach, gk, fitness, scout, or physio" },
+			    "query": { "type": "string", "description": "Staff name or UID" },
+			    "club": { "type": "string", "description": "Club name filter" },
+			    "nation": { "type": "string", "description": "Nationality name or 3-letter FIFA code" },
+			    "job": { "type": "string", "description": "Job title filter (e.g. Coach, Scout, Physio)" },
+			    "specialty": { "type": "string", "description": "Sort by: coach, attacking, defending, tactical, technical, fitness, gk, set_pieces, youngsters, scout, physio, sports_science" },
 			    "min_stars": { "type": "number", "description": "Minimum coaching star rating (0.5 to 5.0)" },
+			    "min_attacking": { "type": "integer" },
+			    "min_defending": { "type": "integer" },
+			    "min_fitness": { "type": "integer" },
+			    "min_goalkeeping": { "type": "integer" },
+			    "min_tactical": { "type": "integer" },
+			    "min_technical": { "type": "integer" },
+			    "min_set_pieces": { "type": "integer" },
+			    "min_youngsters": { "type": "integer" },
+			    "min_determination": { "type": "integer" },
+			    "min_motivating": { "type": "integer" },
+			    "min_man_management": { "type": "integer" },
+			    "min_judging_ability": { "type": "integer" },
+			    "min_judging_potential": { "type": "integer" },
+			    "min_physiotherapy": { "type": "integer" },
+			    "min_sports_science": { "type": "integer" },
 			    "free_only": { "type": "boolean" },
 			    "hide_managers": { "type": "boolean" },
 			    "max_age": { "type": "integer" },
 			    "limit": { "type": "integer" }
+			  }
+			}
+			"""),
+		MakeTool("get_staff_details",
+			"Read a staff member's complete live profile: all 1-20 coaching, goalkeeping, set pieces, mental, discipline, motivation, youngsters, scouting, medical/physio, sports science & data analysis attributes, all 9 training category star ratings, contract end date, and wage.",
+			isWrite: false,
+			"""
+			{
+			  "type": "object",
+			  "properties": {
+			    "uid": { "type": "integer", "description": "Staff unique ID" },
+			    "name": { "type": "string", "description": "Staff full name" }
 			  }
 			}
 			"""),

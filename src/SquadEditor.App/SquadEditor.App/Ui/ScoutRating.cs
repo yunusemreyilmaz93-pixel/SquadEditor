@@ -169,4 +169,44 @@ public static class ScoutRating
 		int gain = (int)Math.Round((gap * 0.084) * factor);
 		return Math.Clamp(current + gain, current, 20);
 	}
+
+	/// <summary>
+	/// Estimates the FM Recommended Current Ability (1–200) matching the player's current attributes,
+	/// primary position and weaker-foot strength so FM won't decay edited attributes on Continue.
+	/// </summary>
+	public static int RecommendedCa(ReadOnlySpan<byte> raw69, int leftFoot = 0, int rightFoot = 0)
+	{
+		if (raw69.Length < 69) return 100;
+		ReadOnlySpan<byte> pos = raw69[..15];
+		ReadOnlySpan<byte> attr = raw69.Slice(15, 54);
+
+		double bestRoleScore = 0;
+		foreach (RoleDef role in Roles)
+		{
+			int bestPos = 0;
+			foreach (int pi in role.PosIndices)
+				if (pos[pi] > bestPos) bestPos = pos[pi];
+			if (bestPos < 10) continue;
+			double sum = 0, tw = 0;
+			foreach (var (a, w) in role.Weights)
+			{
+				sum += attr[a] * w;
+				tw += w;
+			}
+			double score = tw > 0 ? sum / tw : 0;
+			if (score > bestRoleScore) bestRoleScore = score;
+		}
+		if (bestRoleScore <= 0) bestRoleScore = 50;
+
+		// Blend 75% best-role weighted average + 25% core physical/mental baseline
+		int[] core = { Acc, Pac, Sta, Str, Agi, Bal, Ant, Dec, Cmp, Cnt, Tea, Wor };
+		double coreAvg = 0;
+		foreach (int idx in core) coreAvg += attr[idx];
+		coreAvg /= core.Length;
+
+		double blended = bestRoleScore * 0.75 + coreAvg * 0.25;
+		int weakFoot = Math.Min(leftFoot, rightFoot);
+		double footBonus = weakFoot > 8 ? (weakFoot - 8) * 0.6 : 0;
+		return Math.Clamp((int)Math.Round((blended - 15.0) * 2.42 + footBonus), 1, 200);
+	}
 }

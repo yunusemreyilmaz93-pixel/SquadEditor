@@ -361,6 +361,10 @@ public sealed class GameData : IDisposable
 			{
 				ulong a = playerAddresses[i];
 				string name = Read(a, PlayerDef, "Name");
+				string commonName = Read(a, PlayerDef, "Common Name");
+				string fullName = Read(a, PlayerDef, "Full Name");
+				if (name.Length == 0) name = commonName.Length > 0 ? commonName : fullName;
+				uint uid = (uint)ReadInt(a, PlayerDef, "Unique ID");
 				ulong club = ulong.TryParse(Read(a, PlayerDef, "Club Ref"), out ulong c) ? c : 0;
 				string dob = Read(a, PlayerDef, "Date of Birth");
 				string nation = Read(a, PlayerDef, "Nation");
@@ -392,7 +396,7 @@ public sealed class GameData : IDisposable
 				{
 					Address = a,
 					Name = name,
-					Uid = (uint)ReadInt(a, PlayerDef, "Unique ID"),
+					Uid = uid,
 					ClubAddress = club,
 					Club = clubName,
 					ClubUid = row?.Uid ?? 0,
@@ -424,7 +428,7 @@ public sealed class GameData : IDisposable
 					Wage = ReadInt(a, PlayerDef, "Wage"),
 					ContractEnd = contractEnd,
 					ContractDate = ParseDate(contractEnd),
-					Search = Normalize($"{name} {clubName} {nation}")
+					Search = Normalize($"{name} {commonName} {fullName} {clubName} {nation} {uid}")
 				};
 			});
 			var playerList = players.Where(p => p.Name.Length > 0).ToList();
@@ -483,12 +487,13 @@ public sealed class GameData : IDisposable
 				}
 				string clubName = clubMap.TryGetValue(club, out ClubRow? row) ? row.Name : "";
 				string nation = Read(a, def, "Nation");
+				uint sUid = (uint)ReadInt(a, def, "Unique ID");
 				staff[i] = new StaffRow
 				{
 					Address = a,
 					IsHuman = isHuman,
 					Name = name,
-					Uid = (uint)ReadInt(a, def, "Unique ID"),
+					Uid = sUid,
 					ClubAddress = club,
 					Club = clubName,
 					ClubUid = row?.Uid ?? 0,
@@ -518,7 +523,7 @@ public sealed class GameData : IDisposable
 					SportsScience = ReadInt(a, def, "Sports Science"),
 					Wage = ReadInt(a, def, "Wage"),
 					ContractEnd = Read(a, def, "Contract Expires"),
-					Search = Normalize($"{name} {clubName} {nation} {job}")
+					Search = Normalize($"{name} {clubName} {nation} {job} {sUid}")
 				};
 			});
 			var staffList = staff.Where(s => s.Name.Length > 0).ToList();

@@ -36,7 +36,7 @@ window.SITE_I18N = {
     "s8.t": "12 Dil", "s8.c": "12 dilde eksiksiz FM terminolojisi (Japonca örneği)",
     "feat.h": "Bir editörden ve scout aracından beklediğiniz her şey.",
     "feat.p": "Oyuncu aramadan personel transferine, kulüp tesislerinden canlı tema geçişine kadar tüm araçlar tek çatı altında.",
-        "ai.badge": "YENİ · v1.7.0",
+        "ai.badge": "YENİ · v1.8.0",
     "ai.h": "Yapay Zeka Asistanı (Kendi API Anahtarınla — BYOK)",
     "ai.f1t": "12 Sağlayıcı & Ücretsiz Başlangıç",
     "ai.f1d": "Google Gemini (ücretsiz), ChatGPT, Claude, DeepSeek, xAI Grok, Mistral, Groq, Cerebras, OpenRouter, Ollama, LM Studio veya özel URL — anahtarını yapıştır, sağlayıcı otomatik tanınsın; verin sadece kendi bilgisayarında kalır.",
@@ -108,8 +108,8 @@ window.SITE_I18N = {
     "q6.b2": "İlk açılışta uyarı çıkarsa: Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç.",
     "q6.b3": "Diğer tüm macOS sistem korumaları aktif kalır; sonraki açılışlarda doğrudan çalışır.",
     "cta.h": "Hemen indir.", "cta.p": "Windows (~2.5 MB) ve macOS (42.9 MB .zip · 111 MB .app) için kurulum gerektirmez ve tamamen ücretsiz.",
-    "dl.meta": "Sürüm v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Açık Kaynak (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Açık Kaynak (MIT)",
+    "dl.meta": "Sürüm v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Açık Kaynak (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Açık Kaynak (MIT)",
     "foot.legal": "Squadeditor bağımsız ve ücretsiz bir topluluk aracıdır. Sports Interactive veya SEGA ile resmi bir bağlantısı yoktur. Football Manager ilgili sahiplerinin tescilli markasıdır."
   },
   en: {
@@ -134,7 +134,7 @@ window.SITE_I18N = {
     "s8.t": "12 Langs", "s8.c": "Authentic FM terminology in 12 languages (German example)",
     "feat.h": "Everything you expect from a real-time editor and scout.",
     "feat.p": "From player scouting and role-based staff hiring to club facilities and live theme switching — all in one fast app.",
-        "ai.badge": "NEW · v1.7.0",
+        "ai.badge": "NEW · v1.8.0",
     "ai.h": "AI Assistant (Bring Your Own Key — BYOK)",
     "ai.f1t": "12 Providers & Free Tier Ready",
     "ai.f1d": "Google Gemini (free), ChatGPT, Claude, DeepSeek, xAI Grok, Mistral, Groq, Cerebras, OpenRouter, Ollama, LM Studio or Custom URL — auto-detected and stored strictly on your device.",
@@ -206,8 +206,8 @@ window.SITE_I18N = {
     "q6.b2": "If macOS shows a first-launch prompt: System Settings → Privacy & Security → Open Anyway.",
     "q6.b3": "All other macOS protections remain active; future launches work directly.",
     "cta.h": "Download now.", "cta.p": "No installer needed and completely free for Windows (~2.5 MB) and macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Version v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Open Source (MIT)",
+    "dl.meta": "Version v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Open Source (MIT)",
     "foot.legal": "Squadeditor is an independent, free community tool and is not affiliated with Sports Interactive or SEGA. Football Manager is a trademark of its respective owners."
   },
   es: {
@@ -232,7 +232,7 @@ window.SITE_I18N = {
     "s8.t": "12 Idiomas", "s8.c": "Terminología auténtica de FM en 12 idiomas",
     "feat.h": "Todo lo que esperas de un editor en tiempo real y scout.",
     "feat.p": "Desde búsqueda avanzada y fichaje de empleados hasta finanzas y temas en vivo, todo en una sola herramienta.",
-        "ai.badge": "NUEVO · v1.7.0",
+        "ai.badge": "NUEVO · v1.8.0",
     "ai.h": "Asistente de IA (Con tu propia clave API — BYOK)",
     "ai.f1t": "Configuración en 1 Paso y Gratis",
     "ai.f1d": "Pega tu clave de Google Gemini (gratis), ChatGPT, Claude, Groq, OpenRouter u Ollama local; se detecta automáticamente y se guarda solo en tu equipo.",
@@ -304,8 +304,8 @@ window.SITE_I18N = {
     "q6.b2": "En el primer inicio: Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente.",
     "q6.b3": "Todas las demás protecciones de macOS siguen activas; luego abre directamente.",
     "cta.h": "Descárgalo ahora.", "cta.p": "Sin instalador y totalmente gratis para Windows (~2.5 MB) y macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Versión v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Código Abierto (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Código Abierto (MIT)",
+    "dl.meta": "Versión v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Código Abierto (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Código Abierto (MIT)",
     "foot.legal": "Squadeditor es una herramienta comunitaria independiente y gratuita, sin afiliación con Sports Interactive o SEGA. Football Manager es marca registrada de sus propietarios."
   },
   pt: {
@@ -330,7 +330,7 @@ window.SITE_I18N = {
     "s8.t": "12 Idiomas", "s8.c": "Terminologia autêntica do FM em 12 idiomas",
     "feat.h": "Tudo o que você espera de um editor em tempo real e scout.",
     "feat.p": "Da busca avançada de jogadores e contratação de staff até finanças e temas ao vivo — tudo em um app rápido.",
-        "ai.badge": "NOVO · v1.7.0",
+        "ai.badge": "NOVO · v1.8.0",
     "ai.h": "Assistente de IA (Com sua própria chave API — BYOK)",
     "ai.f1t": "Configuração em 1 Caixa e Grátis",
     "ai.f1d": "Cole sua chave do Google Gemini (grátis), ChatGPT, Claude, Groq, OpenRouter ou Ollama local — detecção automática e armazenamento apenas local.",
@@ -402,8 +402,8 @@ window.SITE_I18N = {
     "q6.b2": "Na primeira abertura: Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim.",
     "q6.b3": "Todas as outras proteções do macOS continuam ativas; depois abre direto.",
     "cta.h": "Baixe agora.", "cta.p": "Sem instalador e totalmente grátis para Windows (~2.5 MB) e macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Versão v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Código Aberto (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Código Aberto (MIT)",
+    "dl.meta": "Versão v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Código Aberto (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Código Aberto (MIT)",
     "foot.legal": "Squadeditor é uma ferramenta comunitária independente e gratuita, sem vínculo com Sports Interactive ou SEGA. Football Manager é marca registrada de seus proprietários."
   },
   fr: {
@@ -428,7 +428,7 @@ window.SITE_I18N = {
     "s8.t": "12 Langues", "s8.c": "Terminologie FM authentique en 12 langues",
     "feat.h": "Tout ce que vous attendez d'un éditeur temps réel et scout.",
     "feat.p": "Du recrutement avancé et du staff 5★ aux finances et thèmes en direct — tout dans une seule application.",
-        "ai.badge": "NOUVEAU · v1.7.0",
+        "ai.badge": "NOUVEAU · v1.8.0",
     "ai.h": "Assistant IA (Votre propre clé API — BYOK)",
     "ai.f1t": "Configuration en 1 Champ & Gratuit",
     "ai.f1d": "Collez une clé Google Gemini (gratuite), ChatGPT, Claude, Groq, OpenRouter ou Ollama local — détection automatique et stockage uniquement local.",
@@ -500,8 +500,8 @@ window.SITE_I18N = {
     "q6.b2": "Au premier lancement : Réglages Système → Confidentialité et sécurité → Ouvrir quand même.",
     "q6.b3": "Toutes les autres protections macOS restent actives ; ensuite le lancement est direct.",
     "cta.h": "Télécharger maintenant.", "cta.p": "Sans installation et 100% gratuit pour Windows (~2.5 MB) et macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Version v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Open Source (MIT)",
+    "dl.meta": "Version v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Open Source (MIT)",
     "foot.legal": "Squadeditor est un outil communautaire indépendant et gratuit, non affilié à Sports Interactive ou SEGA. Football Manager est une marque déposée de ses propriétaires."
   },
   de: {
@@ -526,7 +526,7 @@ window.SITE_I18N = {
     "s8.t": "12 Sprachen", "s8.c": "Echte FM-Terminologie in 12 Sprachen",
     "feat.h": "Alles, was du von einem Echtzeit-Editor und Scout erwartest.",
     "feat.p": "Von Spielersuche und 5★-Mitarbeitern bis zu Vereinsfinanzen und Live-Themes — alles in einer schnellen App.",
-        "ai.badge": "NEU · v1.7.0",
+        "ai.badge": "NEU · v1.8.0",
     "ai.h": "KI-Assistent (Eigener API-Schlüssel — BYOK)",
     "ai.f1t": "1-Feld-Setup & Kostenlos startklar",
     "ai.f1d": "Füge einen Google-Gemini- (kostenlos), ChatGPT-, Claude-, Groq-, OpenRouter- oder lokalen Ollama-Key ein — automatische Erkennung, rein lokal gespeichert.",
@@ -598,8 +598,8 @@ window.SITE_I18N = {
     "q6.b2": "Beim ersten Start: Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen.",
     "q6.b3": "Alle anderen macOS-Schutzfunktionen bleiben aktiv; danach direkter Start.",
     "cta.h": "Jetzt herunterladen.", "cta.p": "Ohne Installation und kostenlos für Windows (~2.5 MB) und macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Version v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Open Source (MIT)",
+    "dl.meta": "Version v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Open Source (MIT)",
     "foot.legal": "Squadeditor ist ein unabhängiges, kostenloses Community-Tool ohne Verbindung zu Sports Interactive oder SEGA. Football Manager ist eine Marke der jeweiligen Eigentümer."
   },
   it: {
@@ -624,7 +624,7 @@ window.SITE_I18N = {
     "s8.t": "12 Lingue", "s8.c": "Terminologia FM autentica in 12 lingue",
     "feat.h": "Tutto ciò che ti aspetti da un editor in tempo reale e scout.",
     "feat.p": "Dalla ricerca avanzata e staff 5★ fino a finanze e temi live — tutto in un'unica app veloce.",
-        "ai.badge": "NUOVO · v1.7.0",
+        "ai.badge": "NUOVO · v1.8.0",
     "ai.h": "Assistente IA (Con la tua chiave API — BYOK)",
     "ai.f1t": "Configurazione in 1 Campo e Gratis",
     "ai.f1d": "Incolla una chiave Google Gemini (gratuita), ChatGPT, Claude, Groq, OpenRouter o Ollama locale — riconoscimento automatico e salvataggio solo sul tuo PC.",
@@ -696,8 +696,8 @@ window.SITE_I18N = {
     "q6.b2": "Al primo avvio: Impostazioni di Sistema → Privacy e sicurezza → Apri comunque.",
     "q6.b3": "Tutte le altre protezioni macOS restano attive; poi si avvia direttamente.",
     "cta.h": "Scarica ora.", "cta.p": "Senza installazione e gratuito per Windows (~2.5 MB) e macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Versione v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Open Source (MIT)",
+    "dl.meta": "Versione v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Open Source (MIT)",
     "foot.legal": "Squadeditor è uno strumento indipendente e gratuito della community, non affiliato a Sports Interactive o SEGA. Football Manager è un marchio dei rispettivi proprietari."
   },
   nl: {
@@ -722,7 +722,7 @@ window.SITE_I18N = {
     "s8.t": "12 Talen", "s8.c": "Authentieke FM-terminologie in 12 talen",
     "feat.h": "Alles wat je verwacht van een real-time editor en scout.",
     "feat.p": "Van uitgebreid scouten en 5★-staf tot clubfinanciën en live thema's — alles in één snelle app.",
-        "ai.badge": "NIEUW · v1.7.0",
+        "ai.badge": "NIEUW · v1.8.0",
     "ai.h": "AI-Assistent (Eigen API-sleutel — BYOK)",
     "ai.f1t": "1-Veld Setup & Gratis te starten",
     "ai.f1d": "Plak een Google Gemini (gratis), ChatGPT, Claude, Groq, OpenRouter of lokale Ollama-sleutel — automatische herkenning, alleen lokaal opgeslagen.",
@@ -794,8 +794,8 @@ window.SITE_I18N = {
     "q6.b2": "Bij eerste start: Systeeminstellingen → Privacy en beveiliging → Open toch.",
     "q6.b3": "Alle andere macOS-beveiligingen blijven actief; daarna start de app direct.",
     "cta.h": "Nu downloaden.", "cta.p": "Geen installatie nodig en helemaal gratis voor Windows (~2.5 MB) en macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Versie v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Open Source (MIT)",
+    "dl.meta": "Versie v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Open Source (MIT)",
     "foot.legal": "Squadeditor is een onafhankelijke, gratis community-tool zonder banden met Sports Interactive of SEGA. Football Manager is een handelsmerk van de respectieve eigenaren."
   },
   pl: {
@@ -820,7 +820,7 @@ window.SITE_I18N = {
     "s8.t": "12 Języków", "s8.c": "Autentyczna terminologia FM w 12 językach",
     "feat.h": "Wszystko, czego oczekujesz od edytora i scouta.",
     "feat.p": "Od zaawansowanego scoutingu i trenerów 5★ po finanse klubu i motywy na żywo — wszystko w jednej aplikacji.",
-        "ai.badge": "NOWOŚĆ · v1.7.0",
+        "ai.badge": "NOWOŚĆ · v1.8.0",
     "ai.h": "Asystent AI (Własny klucz API — BYOK)",
     "ai.f1t": "Konfiguracja w 1 Polu i Darmowy Start",
     "ai.f1d": "Wklej klucz Google Gemini (darmowy), ChatGPT, Claude, Groq, OpenRouter lub lokalny Ollama — automatyczne wykrywanie i zapis tylko lokalnie.",
@@ -892,8 +892,8 @@ window.SITE_I18N = {
     "q6.b2": "Przy pierwszym starcie: Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to.",
     "q6.b3": "Pozostałe zabezpieczenia macOS pozostają aktywne; kolejne uruchomienia są bezpośrednie.",
     "cta.h": "Pobierz teraz.", "cta.p": "Bez instalacji i całkowicie za darmo dla Windows (~2.5 MB) i macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Wersja v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Open Source (MIT)",
+    "dl.meta": "Wersja v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Open Source (MIT)",
     "foot.legal": "Squadeditor to niezależne, darmowe narzędzie społecznościowe, niezwiązane ze Sports Interactive ani SEGA. Football Manager jest znakiem towarowym odpowiednich właścicieli."
   },
   ru: {
@@ -918,7 +918,7 @@ window.SITE_I18N = {
     "s8.t": "12 языков", "s8.c": "Аутентичная терминология FM на 12 языках",
     "feat.h": "Всё, что нужно от редактора реального времени и скаута.",
     "feat.p": "От глубокого скаутинга и тренеров 5★ до финансов клуба и тем оформления — всё в одном быстром приложении.",
-        "ai.badge": "НОВОЕ · v1.7.0",
+        "ai.badge": "НОВОЕ · v1.8.0",
     "ai.h": "ИИ-Ассистент (Свой API-ключ — BYOK)",
     "ai.f1t": "Настройка в 1 поле и бесплатный старт",
     "ai.f1d": "Вставьте ключ Google Gemini (бесплатно), ChatGPT, Claude, Groq, OpenRouter или локального Ollama — провайдер определится сам, ключ хранится только на вашем ПК.",
@@ -990,8 +990,8 @@ window.SITE_I18N = {
     "q6.b2": "При первом запуске: Системные настройки → Конфиденциальность и безопасность → Подтвердить вход.",
     "q6.b3": "Все остальные защиты macOS остаются активны; далее запуск работает напрямую.",
     "cta.h": "Скачать сейчас.", "cta.p": "Без установки и полностью бесплатно для Windows (~2.5 MB) и macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "Версия v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · Open Source (MIT)",
+    "dl.meta": "Версия v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · Open Source (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · Open Source (MIT)",
     "foot.legal": "Squadeditor — независимый бесплатный инструмент сообщества, не связанный со Sports Interactive или SEGA. Football Manager является товарным знаком соответствующих владельцев."
   },
   ja: {
@@ -1016,7 +1016,7 @@ window.SITE_I18N = {
     "s8.t": "12言語", "s8.c": "12言語の本格FM用語に完全対応",
     "feat.h": "リアルタイムエディタとスカウトに求めるすべてを。",
     "feat.p": "高度な選手検索・5★スタッフ獲得からクラブ財政・ライブテーマ切替まで、すべてを1つの高速アプリに集約。",
-        "ai.badge": "新機能 · v1.7.0",
+        "ai.badge": "新機能 · v1.8.0",
     "ai.h": "AIアシスタント（自分のAPIキーで — BYOK）",
     "ai.f1t": "1ステップ設定・無料で開始",
     "ai.f1d": "Google Gemini（無料）、ChatGPT、Claude、Groq、OpenRouter、またはローカルOllamaのキーを貼るだけ。自動判別され、キーは端末内のみに保存されます。",
@@ -1088,8 +1088,8 @@ window.SITE_I18N = {
     "q6.b2": "初回起動の警告時：システム設定 → プライバシーとセキュリティ → このまま開く。",
     "q6.b3": "他のmacOS保護機能はすべて有効のまま、次回からは直接起動できます。",
     "cta.h": "今すぐダウンロード。", "cta.p": "インストール不要・完全無料。Windows (~2.5 MB) & macOS (42.9 MB .zip · 111 MB .app)。",
-    "dl.meta": "バージョン v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · オープンソース (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · オープンソース (MIT)",
+    "dl.meta": "バージョン v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · オープンソース (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · オープンソース (MIT)",
     "foot.legal": "Squadeditorは独立した無料コミュニティツールであり、Sports InteractiveまたはSEGAとは関係ありません。Football Managerは各所有者の登録商標です。"
   },
   ko: {
@@ -1114,7 +1114,7 @@ window.SITE_I18N = {
     "s8.t": "12개 언어", "s8.c": "12개 언어의 정통 FM 용어 완벽 지원",
     "feat.h": "실시간 에디터와 스카우트에 기대하는 모든 기능.",
     "feat.p": "정밀 선수 검색과 5★ 코치 영입부터 구단 재정, 실시간 테마 전환까지 하나의 빠른 앱으로.",
-        "ai.badge": "신규 · v1.7.0",
+        "ai.badge": "신규 · v1.8.0",
     "ai.h": "AI 어시스턴트 (내 API 키 연결 — BYOK)",
     "ai.f1t": "한 칸 설정 & 무료 시작",
     "ai.f1d": "Google Gemini(무료), ChatGPT, Claude, Groq, OpenRouter 또는 로컬 Ollama 키를 붙여넣으면 자동 인식되며 키는 내 PC에만 저장됩니다.",
@@ -1186,8 +1186,8 @@ window.SITE_I18N = {
     "q6.b2": "첫 실행 경고 시: 시스템 설정 → 개인정보 보호 및 보안 → 확인 없이 열기.",
     "q6.b3": "나머지 macOS 보안 기능은 모두 유지되며 이후에는 바로 실행됩니다.",
     "cta.h": "지금 다운로드.", "cta.p": "설치 없이 완전 무료 — Windows (~2.5 MB) & macOS (42.9 MB .zip · 111 MB .app).",
-    "dl.meta": "버전 v1.7.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · 오픈소스 (MIT)",
-    "release.info": "v1.7.0 · FM27 27.1.1 · 오픈소스 (MIT)",
+    "dl.meta": "버전 v1.8.0 · FM27 27.0.1 – 27.1.1 · Windows 10/11 & macOS (M1–M4) · 오픈소스 (MIT)",
+    "release.info": "v1.8.0 · FM27 27.1.1 · 오픈소스 (MIT)",
     "foot.legal": "Squadeditor는 독립적인 무료 커뮤니티 도구이며 Sports Interactive 또는 SEGA와 무관합니다. Football Manager는 해당 소유자의 상표입니다."
   }
 };

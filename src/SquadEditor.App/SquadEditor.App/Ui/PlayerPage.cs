@@ -639,14 +639,52 @@ public sealed class PlayerPage : UserControl, IPage
 		toggle.Children.Add(gk);
 		host.Content = AttrRows(Group(_showGoalkeeping ? "Goalkeeping" : "Technical"));
 
-		// Ability card with dual-layer CA/PA progress bar
+		// Read 69-byte attribute/position block once for Recommended CA + 8-axis Radar
+		byte[] raw69 = new byte[69];
+		bool hasRaw69 = _data.Memory.TryRead(Address + 0x150, raw69);
+
+		// Ability card with dual-layer CA/PA progress bar + Recommended CA
 		var abilityStack = Build.Rows(Named("CA", "PA"));
 		abilityStack.Children.Add(PlayerVisuals.AbilityBar(ca, pa));
+		if (hasRaw69)
+		{
+			int leftFoot = _f.TryGetValue("Left Foot", out EditField? lf) ? lf.Number : 0;
+			int rightFoot = _f.TryGetValue("Right Foot", out EditField? rf) ? rf.Number : 0;
+			int recCa = ScoutRating.RecommendedCa(raw69, leftFoot, rightFoot);
+			var recRow = new DockPanel { Margin = new Thickness(12, 4, 12, 6) };
+			var applyRec = new Button
+			{
+				Content = Build.F("CA'yı {0} Yap", "Set CA {0}", recCa),
+				Padding = new Thickness(8, 2, 8, 2),
+				FontSize = 11,
+				IsEnabled = !AppSettings.Current.ReadOnlyMode && recCa != ca,
+				ToolTip = Build.T("Özelliklerine göre önerilen CA değerini uygular (PA düşükse PA'yı da yükseltir · Ctrl+Z geri alır)", "Sets CA to match current attributes (raises PA if needed · Ctrl+Z undoes)")
+			};
+			applyRec.Click += (_, _) =>
+			{
+				using (_data.Session.History.BeginBatch(Build.F("{0}: Önerilen CA ({1})", "{0}: Recommended CA ({1})", Name, recCa)))
+				{
+					if (pa < recCa && _f.TryGetValue("PA", out EditField? paF))
+						_data.Session.WriteField(Address, paF.Def, recCa.ToString(CultureInfo.InvariantCulture), Name);
+					if (_f.TryGetValue("CA", out EditField? caF))
+						_data.Session.WriteField(Address, caF.Def, recCa.ToString(CultureInfo.InvariantCulture), Name);
+				}
+				RefreshValues();
+				RebuildHeader();
+				if (_onOverview && _contentHost != null) _contentHost.Content = Overview();
+				_nav.SetStatus(Build.F("✓ {0}: CA → {1} (önerilen). Ctrl+Z geri alır.", "✓ {0}: CA → {1} (recommended). Ctrl+Z undoes it.", Name, recCa));
+			};
+			DockPanel.SetDock(applyRec, Dock.Right);
+			recRow.Children.Add(applyRec);
+			int diff = recCa - ca;
+			string diffTxt = diff == 0 ? "" : (diff > 0 ? $" (+{diff})" : $" ({diff})");
+			recRow.Children.Add(Build.Text(Build.F("Önerilen CA: {0}{1}", "Recommended CA: {0}{1}", recCa, diffTxt), 11.5, diff > 2 ? Build.Res("Positive") : Build.Res("Muted"), FontWeights.SemiBold));
+			abilityStack.Children.Add(recRow);
+		}
 
 		// 8-axis Attribute Radar Polygon (with emerald Peak PA ghost overlay when PA > CA + 3)
-		byte[] raw69 = new byte[69];
 		UIElement? radarCard = null;
-		if (_data.Memory.TryRead(Address + 0x150, raw69))
+		if (hasRaw69)
 		{
 			double[] curRad = PlayerVisuals.ComputeRadar8(raw69);
 			double[]? peakRad = pa > ca + 3 ? PlayerVisuals.ComputeRadar8(ScoutRating.ProjectAttributes(raw69, ca, pa)) : null;

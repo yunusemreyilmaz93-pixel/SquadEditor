@@ -368,6 +368,10 @@ public partial class EditorWindow : Window, INavigator
 			{
 				uids.Add("staff:" + s.Uid);
 			}
+			else if (_data.ClubsByAddress.TryGetValue(e.Entity, out ClubRow? c) && c.Uid > 0)
+			{
+				uids.Add("club:" + c.Uid);
+			}
 		}
 		AppSettings.Current.SetFrozen(_data.SaveKey, uids);
 		AppSettings.Current.Save();
@@ -389,6 +393,10 @@ public partial class EditorWindow : Window, INavigator
 			else if (parts[0] == "staff" && data.Staff.FirstOrDefault(s => s.Uid == uid) is { } s)
 			{
 				data.Session.FreezeEntity(s.Address, s.Name, data.StaffDef, StaffPage.StaffFreezeGroups);
+			}
+			else if (parts[0] == "club" && data.Clubs.FirstOrDefault(c => c.Uid == uid) is { } c)
+			{
+				data.Session.FreezeEntity(c.Address, c.Name + " (Finans)", data.ClubDef, new HashSet<string> { "Finances" });
 			}
 		}
 	}

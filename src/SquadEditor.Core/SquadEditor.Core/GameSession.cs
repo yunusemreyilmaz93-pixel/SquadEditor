@@ -172,14 +172,18 @@ public sealed class GameSession
 		}
 	}
 
-	public int FreezeEntity(ulong entity, string label, EntityDef def, IReadOnlySet<string>? groups = null)
+	public int FreezeEntity(ulong entity, string label, EntityDef def, IReadOnlySet<string>? groups = null, IReadOnlySet<string>? fieldNames = null)
 	{
-		List<(ulong, int)> list = new List<(ulong, int)>();
-		foreach (FieldDef item in def.Fields.Where((FieldDef f) => f.IsWritable && f.IsNumeric && (groups == null || groups.Contains(f.GroupKey))))
+		var list = new List<(ulong, int, bool)>();
+		foreach (FieldDef item in def.Fields.Where((FieldDef f) =>
+			f.IsWritable && f.IsNumeric
+			&& (groups == null || groups.Contains(f.GroupKey))
+			&& (fieldNames == null || fieldNames.Contains(f.Name))))
 		{
 			try
 			{
-				list.Add((FieldCodec.ResolveAddress(Memory, entity, item.Path), FieldCodec.SizeOf(item.Type)));
+				bool signed = item.Type is FieldType.I8 or FieldType.I16 or FieldType.I32 or FieldType.I64;
+				list.Add((FieldCodec.ResolveAddress(Memory, entity, item.Path), FieldCodec.SizeOf(item.Type), signed));
 			}
 			catch (MemoryAccessException)
 			{

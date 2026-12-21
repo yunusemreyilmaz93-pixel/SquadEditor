@@ -27,7 +27,7 @@ public static class AppUpdater
 {
 	private const string LatestReleaseApi = "https://api.github.com/repos/yunusemreyilmaz93-pixel/SquadEditor/releases/latest";
 
-	public static Version CurrentVersion { get; } = new Version(1, 7, 0);
+	public static Version CurrentVersion { get; } = new Version(1, 8, 0);
 
 	public static string CurrentVersionText => $"{CurrentVersion.Major}.{CurrentVersion.Minor}.{CurrentVersion.Build}";
 

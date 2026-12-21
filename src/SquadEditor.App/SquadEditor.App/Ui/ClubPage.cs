@@ -354,6 +354,94 @@ public sealed class ClubPage : UserControl, IPage
 			_nav.SetStatus(Build.F("💀 {0}: {1} oyuncu yıpratıldı ({2} değer). Ctrl+Z geri alır.", "💀 {0}: {1} players destroyed ({2} values). Ctrl+Z undoes it.", _club.Name, rows.Count, written));
 		};
 		quickBar.Children.Add(destroy);
+		var moreSquad = new Button
+		{
+			Content = Build.T("⚡ Daha Fazla ▾", "⚡ More ▾"),
+			ToolTip = Build.T("Maç Günü Boost, Toplu Alışkanlık (Traits) ve Takım Dondurma araçları", "Match-Day Boost, Batch Traits, and Team Freeze actions"),
+			Padding = new Thickness(9, 4, 9, 4),
+			Margin = new Thickness(6, 0, 0, 0),
+			FontSize = 12,
+			IsEnabled = !AppSettings.Current.ReadOnlyMode
+		};
+		moreSquad.Click += (_, _) =>
+		{
+			var rows = (_team == null ? all : all.Where(p => p.Team == _team)).ToList();
+			var m = new ContextMenu();
+
+			var matchBoost = new MenuItem { Header = Build.T("🔥 Maç Günü Boost (+2 Özellik + Kondisyon/Moral %100)", "🔥 Match-Day Boost (+2 Attributes + 100% Fitness/Morale)") };
+			matchBoost.Click += (_, _) =>
+			{
+				if (rows.Count == 0) return;
+				int written = 0;
+				using (_data.Session.History.BeginBatch(Build.F("🔥 Maç Günü Boost: {0}", "🔥 Match-Day Boost: {0}", _club.Name)))
+				{
+					var attrFields = _data.PlayerDef.Fields.Where(f => f.IsWritable && f.IsNumeric && f.GroupKey is "Technical" or "Goalkeeping" or "Mental" or "Physical").ToList();
+					var statusVals = new (string Name, string Val)[] { ("Condition", "100"), ("Match Sharpness", "100"), ("Morale", "20"), ("Jadedness", "-500") };
+					foreach (PlayerRow r in rows)
+					{
+						try { Medical.Heal(_data, r.Address, r.Name); Medical.LiftBans(_data, r.Address, r.Name); } catch { }
+						foreach (var (fn, val) in statusVals)
+						{
+							var fd = _data.PlayerDef.Fields.FirstOrDefault(f => f.Name == fn && f.IsWritable);
+							if (fd != null) try { _data.Session.WriteField(r.Address, fd, val, r.Name); written++; } catch { }
+						}
+						foreach (var fd in attrFields)
+						{
+							try
+							{
+								if (int.TryParse(_data.Session.ReadField(r.Address, fd), out int cur) && cur > 0)
+								{
+									int maxV = (int)(fd.Max ?? 20);
+									int next = Math.Min(maxV, cur + 2);
+									if (next != cur) { _data.Session.WriteField(r.Address, fd, next.ToString(System.Globalization.CultureInfo.InvariantCulture), r.Name); written++; }
+								}
+							}
+							catch { }
+						}
+					}
+				}
+				_nav.SetStatus(Build.F("🔥 {0}: Maç Günü Boost uygulandı ({1} oyuncu, {2} değer). Maç sonrası Ctrl+Z ile eski haline döndür.", "🔥 {0}: Match-Day Boost applied ({1} players, {2} values). Press Ctrl+Z after the match to revert.", _club.Name, rows.Count, written));
+			};
+			m.Items.Add(matchBoost);
+
+			var batchTraits = new MenuItem { Header = Build.T("✨ Toplu Oyuncu Alışkanlığı (Batch Traits)…", "✨ Batch Player Traits…") };
+			batchTraits.Click += (_, _) => OpenBatchTraitsDialog(rows);
+			m.Items.Add(batchTraits);
+			m.Items.Add(new Separator());
+
+			var freezeAttrs = new MenuItem { Header = Build.T("❄ Tüm Takım Özelliklerini Dondur", "❄ Freeze Squad Attributes") };
+			freezeAttrs.Click += (_, _) =>
+			{
+				int done = rows.Count(r => _data.Session.FreezeEntity(r.Address, r.Name, _data.PlayerDef, PlayerPage.FreezeGroups) > 0);
+				_nav.SetStatus(Build.F("❄ {0}: {1} oyuncunun özellikleri donduruldu.", "❄ {0}: Froze attributes for {1} players.", _club.Name, done));
+			};
+			m.Items.Add(freezeAttrs);
+
+			var freezeFit = new MenuItem { Header = Build.T("⚡ Tüm Takım Kondisyon & Moralini Dondur", "⚡ Freeze Squad Fitness & Morale") };
+			freezeFit.Click += (_, _) =>
+			{
+				var fitFields = new HashSet<string> { "Condition", "Match Sharpness", "Morale" };
+				int done = rows.Count(r => _data.Session.FreezeEntity(r.Address, r.Name, _data.PlayerDef, new HashSet<string> { "Status" }, fitFields) > 0);
+				_nav.SetStatus(Build.F("⚡ {0}: {1} oyuncunun kondisyon, keskinlik ve morali donduruldu.", "⚡ {0}: Froze condition, sharpness & morale for {1} players.", _club.Name, done));
+			};
+			m.Items.Add(freezeFit);
+
+			var unfreezeAll = new MenuItem { Header = Build.T("🔓 Takımın Dondurmasını Kaldır", "🔓 Unfreeze Squad") };
+			unfreezeAll.Click += (_, _) =>
+			{
+				int done = 0;
+				foreach (PlayerRow r in rows)
+				{
+					if (_data.Session.Freezer.IsFrozen(r.Address)) { _data.Session.Freezer.Unfreeze(r.Address); done++; }
+				}
+				_nav.SetStatus(Build.F("✓ {0}: {1} oyuncunun dondurması kaldırıldı.", "✓ {0}: Unfroze {1} players.", _club.Name, done));
+			};
+			m.Items.Add(unfreezeAll);
+
+			m.PlacementTarget = moreSquad;
+			m.IsOpen = true;
+		};
+		quickBar.Children.Add(moreSquad);
 		var topBar = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
 		DockPanel.SetDock(quickBar, Dock.Right);
 		topBar.Children.Add(quickBar);
@@ -374,6 +462,99 @@ public sealed class ClubPage : UserControl, IPage
 	{
 		var staff = _data.StaffByClub[_club.Address].OrderBy(s => s.Job).ThenBy(s => s.Name);
 		return new Border { Style = Build.StyleOf("CardBorder"), Padding = new Thickness(4), Child = StaffGrid(_data, staff, _nav, showClub: false) };
+	}
+
+	private Button BuildFreezeFinancesButton()
+	{
+		bool frozen = _data.Session.Freezer.IsFrozen(_club.Address);
+		var btn = new Button
+		{
+			Content = frozen ? Build.T("❄ Bakiye Donduruldu", "❄ Money Frozen") : Build.T("❄ Bakiyeyi Dondur", "❄ Freeze Money"),
+			Padding = new Thickness(9, 3, 9, 3),
+			FontSize = 11.5,
+			IsEnabled = !AppSettings.Current.ReadOnlyMode,
+			ToolTip = Build.T("Uygulama açıkken kulüp bakiyesi ve bütçelerinin düşmesini engeller (gelir geldikçe artar)", "Prevents club balance & budgets from dropping while SquadEditor is running (still grows with income)")
+		};
+		if (frozen) btn.Style = Build.StyleOf("AccentButton");
+		btn.Click += (_, _) =>
+		{
+			if (_data.Session.Freezer.IsFrozen(_club.Address))
+			{
+				_data.Session.Freezer.Unfreeze(_club.Address);
+				btn.Content = Build.T("❄ Bakiyeyi Dondur", "❄ Freeze Money");
+				btn.Style = (Style)Application.Current.FindResource(typeof(Button));
+				_nav.SetStatus(Build.F("✓ {0}: Bakiye dondurma kaldırıldı.", "✓ {0}: Money freeze disabled.", _club.Name));
+			}
+			else
+			{
+				int n = _data.Session.FreezeEntity(_club.Address, _club.Name + " (Finans)", _data.ClubDef, new HashSet<string> { "Finances" });
+				btn.Content = Build.T("❄ Bakiye Donduruldu", "❄ Money Frozen");
+				btn.Style = Build.StyleOf("AccentButton");
+				_nav.SetStatus(Build.F("❄ {0}: Finans donduruldu ({1} alan). Harcama yaptıkça düşmez.", "❄ {0}: Finances frozen ({1} fields). Balance won't drop.", _club.Name, n));
+			}
+		};
+		return btn;
+	}
+
+	private void OpenBatchTraitsDialog(List<PlayerRow> rows)
+	{
+		if (rows.Count == 0) return;
+		var dlg = new Window
+		{
+			Title = Build.F("Toplu Oyuncu Alışkanlığı — {0} ({1} oyuncu)", "Batch Player Traits — {0} ({1} players)", _club.Name, rows.Count),
+			Width = 460,
+			Height = 520,
+			WindowStartupLocation = WindowStartupLocation.CenterOwner,
+			Owner = Window.GetWindow(this),
+			Background = Build.Res("Bg"),
+			Foreground = Build.Res("Text")
+		};
+		var dock = new DockPanel { Margin = new Thickness(14) };
+		var checks = new List<(int Bit, string Name, CheckBox Box)>();
+		var listPanel = new StackPanel();
+		foreach (var (bit, tr, en) in PlayerTraits.All)
+		{
+			string label = Build.T(tr, en);
+			var cb = new CheckBox { Content = label, Margin = new Thickness(4, 3, 4, 3), FontSize = 12.5 };
+			checks.Add((bit, label, cb));
+			listPanel.Children.Add(cb);
+		}
+		var scroll = new ScrollViewer { Content = listPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+		var btnBar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
+		void ApplyTraits(bool add)
+		{
+			var picked = checks.Where(c => c.Box.IsChecked == true).ToList();
+			if (picked.Count == 0) return;
+			int changed = 0;
+			using (_data.Session.History.BeginBatch(Build.F("{0}: Toplu Alışkanlık ({1})", "{0}: Batch Traits ({1})", _club.Name, picked.Count)))
+			{
+				foreach (PlayerRow r in rows)
+				{
+					ulong mask = PlayerTraits.ReadMask(_data.Memory, r.Address);
+					foreach (var (bit, name, _) in picked)
+					{
+						bool has = (mask & (1UL << bit)) != 0;
+						if (add && !has) { PlayerTraits.Toggle(_data, r.Address, bit, name, r.Name); mask |= 1UL << bit; changed++; }
+						else if (!add && has) { PlayerTraits.Toggle(_data, r.Address, bit, name, r.Name); mask &= ~(1UL << bit); changed++; }
+					}
+				}
+			}
+			dlg.Close();
+			_nav.SetStatus(add
+				? Build.F("✓ {0}: {1} alışkanlık eklendi ({2} oyuncu). Ctrl+Z geri alır.", "✓ {0}: Added {1} trait entries across {2} players. Ctrl+Z undoes.", _club.Name, changed, rows.Count)
+				: Build.F("✓ {0}: {1} alışkanlık kaldırıldı ({2} oyuncu). Ctrl+Z geri alır.", "✓ {0}: Removed {1} trait entries across {2} players. Ctrl+Z undoes.", _club.Name, changed, rows.Count));
+		}
+		var addBtn = new Button { Content = Build.T("+ Seçilenleri Tümüne Ekle", "+ Add Selected to All"), Style = Build.StyleOf("AccentButton"), Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(0, 0, 8, 0) };
+		addBtn.Click += (_, _) => ApplyTraits(add: true);
+		var remBtn = new Button { Content = Build.T("− Seçilenleri Kaldır", "− Remove Selected"), Padding = new Thickness(12, 6, 12, 6) };
+		remBtn.Click += (_, _) => ApplyTraits(add: false);
+		btnBar.Children.Add(addBtn);
+		btnBar.Children.Add(remBtn);
+		DockPanel.SetDock(btnBar, Dock.Bottom);
+		dock.Children.Add(btnBar);
+		dock.Children.Add(scroll);
+		dlg.Content = dock;
+		dlg.ShowDialog();
 	}
 
 	private UIElement Finances()
@@ -530,7 +711,7 @@ public sealed class ClubPage : UserControl, IPage
 				_data.Session.WriteField(_club.Address, tr.Def, "100", _club.Name);
 				_nav.SetStatus(Build.F("✓ {0} transfer gelir yüzdesi %100 yapıldı.", "✓ {0} transfer revenue set to 100%.", _club.Name));
 			});
-			right.Children.Add(Build.Card(Build.T("Hızlı Finans İşlemleri", "Quick Finance Actions"), quick));
+			right.Children.Add(Build.Card(Build.T("Hızlı Finans İşlemleri", "Quick Finance Actions"), quick, BuildFreezeFinancesButton()));
 			right.Children.Add(ClubSponsors.BuildCard(_data, _club, _nav));
 
 			Grid.SetColumn(right, 1);

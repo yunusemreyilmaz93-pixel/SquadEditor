@@ -190,9 +190,46 @@ public sealed class AiAssistantPanel : UserControl, IDisposable
 		advPanel.Children.Add(LabeledRow(L("model"), _modelBox));
 		advPanel.Children.Add(LabeledRow("Base URL", _urlBox));
 
+		var pasteBtn = MakeGhostBtn("📋 " + Build.T("Yapıştır", "Paste"), Build.T("Panodaki API anahtarını yapıştır (⌘V / Ctrl+V)", "Paste API key from clipboard (⌘V / Ctrl+V)"));
+		pasteBtn.FontSize = 11.5;
+		pasteBtn.Margin = new Thickness(6, 0, 0, 0);
+		async Task PasteKeyFromClipboardAsync()
+		{
+			try
+			{
+				var cb = TopLevel.GetTopLevel(this)?.Clipboard;
+				if (cb == null) return;
+				string? txt = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(cb);
+				if (!string.IsNullOrWhiteSpace(txt))
+				{
+					_keyBox.Text = txt.Trim();
+					_keyBox.CaretIndex = _keyBox.Text.Length;
+					UpdateAutoDetect(_keyBox.Text);
+				}
+			}
+			catch { }
+		}
+		pasteBtn.Click += async (_, _) => await PasteKeyFromClipboardAsync();
+		_keyBox.AddHandler(InputElement.KeyDownEvent, async (_, e) =>
+		{
+			if (e.Key == Key.V && (e.KeyModifiers.HasFlag(KeyModifiers.Meta) || e.KeyModifiers.HasFlag(KeyModifiers.Control)))
+			{
+				e.Handled = true;
+				await PasteKeyFromClipboardAsync();
+			}
+		}, RoutingStrategies.Tunnel);
+
+		var keyRow = new Grid();
+		keyRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+		keyRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+		Grid.SetColumn(_keyBox, 0);
+		Grid.SetColumn(pasteBtn, 1);
+		keyRow.Children.Add(_keyBox);
+		keyRow.Children.Add(pasteBtn);
+
 		var cfgStack = new StackPanel { Spacing = 8 };
 		cfgStack.Children.Add(new TextBlock { Text = L("cfg_hint"), FontSize = 11.5, Foreground = Res("Muted", Brushes.Gray), TextWrapping = TextWrapping.Wrap });
-		cfgStack.Children.Add(_keyBox);
+		cfgStack.Children.Add(keyRow);
 		cfgStack.Children.Add(detectedLbl);
 
 		var cfgBtnRow = new DockPanel();

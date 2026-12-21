@@ -200,12 +200,39 @@ public sealed class AiAssistantPanel : UserControl, IDisposable
 		advPanel.Children.Add(LabeledRow(L("model"), _modelBox));
 		advPanel.Children.Add(LabeledRow("Base URL", _urlBox));
 
+		var pasteBtn = MakeGhostBtn("📋 " + Build.T("Yapıştır", "Paste"), Build.T("Panodaki API anahtarını yapıştır (Ctrl+V)", "Paste API key from clipboard (Ctrl+V)"));
+		pasteBtn.FontSize = 11.5;
+		pasteBtn.Margin = new Thickness(6, 0, 0, 0);
+		pasteBtn.Click += (_, _) =>
+		{
+			try
+			{
+				if (Clipboard.ContainsText())
+				{
+					string txt = (Clipboard.GetText() ?? "").Trim();
+					if (txt.Length > 0)
+					{
+						_keyBox.Password = txt;
+						UpdateAutoDetect(txt);
+					}
+				}
+			}
+			catch { }
+		};
+		var keyRow = new Grid();
+		keyRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+		keyRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+		Grid.SetColumn(_keyBox, 0);
+		Grid.SetColumn(pasteBtn, 1);
+		keyRow.Children.Add(_keyBox);
+		keyRow.Children.Add(pasteBtn);
+
 		var cfgStack = new StackPanel();
 		var cfgHint = Build.Text(L("cfg_hint"), 11.5, Build.Res("Muted"));
 		cfgHint.TextWrapping = TextWrapping.Wrap;
 		cfgHint.Margin = new Thickness(0, 0, 0, 7);
 		cfgStack.Children.Add(cfgHint);
-		cfgStack.Children.Add(_keyBox);
+		cfgStack.Children.Add(keyRow);
 		cfgStack.Children.Add(detectedLbl);
 		cfgStack.Children.Add(advPanel);
 

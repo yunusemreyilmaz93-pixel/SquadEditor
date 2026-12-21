@@ -7,7 +7,7 @@ namespace SquadEditor.Core.Editing;
 
 public sealed class Freezer
 {
-	private sealed record Frozen(ulong Entity, string Label, byte[] Bytes);
+	private sealed record Frozen(ulong Entity, string Label, byte[] Bytes, bool Signed = false);
 
 	private readonly Dictionary<ulong, Frozen> _values = new Dictionary<ulong, Frozen>();
 
@@ -31,6 +31,9 @@ public sealed class Freezer
 	}
 
 	public int Freeze(IMemory memory, ulong entity, string label, IEnumerable<(ulong Address, int Size)> fields)
+		=> Freeze(memory, entity, label, fields.Select(f => (f.Address, f.Size, false)));
+
+	public int Freeze(IMemory memory, ulong entity, string label, IEnumerable<(ulong Address, int Size, bool Signed)> fields)
 	{
 		int num = 0;
 		foreach (var field in fields)
@@ -39,7 +42,7 @@ public sealed class Freezer
 			byte[] array = new byte[field.Size];
 			if (memory.TryRead(item, array))
 			{
-				_values[item] = new Frozen(entity, label, array);
+				_values[item] = new Frozen(entity, label, array, field.Signed);
 				num++;
 			}
 		}
@@ -75,7 +78,10 @@ public sealed class Freezer
 			{
 				continue;
 			}
-			if (AllowIncrease && ReadUnsigned(array) > ReadUnsigned(frozen2.Bytes))
+			bool isHigher = frozen2.Signed
+				? ReadSigned(array) > ReadSigned(frozen2.Bytes)
+				: ReadUnsigned(array) > ReadUnsigned(frozen2.Bytes);
+			if (AllowIncrease && isHigher)
 			{
 				raised ??= new List<(ulong, Frozen)>();
 				raised.Add((address, frozen2 with { Bytes = array }));
@@ -102,6 +108,15 @@ public sealed class Freezer
 		2 => BitConverter.ToUInt16(bytes, 0),
 		4 => BitConverter.ToUInt32(bytes, 0),
 		8 => BitConverter.ToUInt64(bytes, 0),
+		_ => 0
+	};
+
+	private static long ReadSigned(byte[] bytes) => bytes.Length switch
+	{
+		1 => unchecked((sbyte)bytes[0]),
+		2 => BitConverter.ToInt16(bytes, 0),
+		4 => BitConverter.ToInt32(bytes, 0),
+		8 => BitConverter.ToInt64(bytes, 0),
 		_ => 0
 	};
 
